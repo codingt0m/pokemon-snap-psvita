@@ -1,0 +1,92 @@
+diff --git a/librecomp/src/recomp.cpp b/librecomp/src/recomp.cpp
+index 11e4daa..36a4a2e 100644
+--- a/librecomp/src/recomp.cpp
++++ b/librecomp/src/recomp.cpp
+@@ -584,7 +584,7 @@ void init(uint8_t* rdram, recomp_context* ctx, gpr entrypoint) {
+     //constexpr int32_t osVersion = 0x80000314;
+     constexpr int32_t osMemSize = 0x80000318;
+     //constexpr int32_t osAppNMIBuffer = 0x8000031c;
+-    MEM_W(osTvType, 0) = 1; // NTSC
++    MEM_W(osTvType, 0) = N64_VI_HZ == 50 ? 0 : 1; // PAL, NTSC
+     MEM_W(osRomBase, 0) = 0xB0000000u; // standard rom base
+     MEM_W(osResetType, 0) = 0; // cold reset
+     MEM_W(osMemSize, 0) = 8 * 1024 * 1024; // 8MB
+diff --git a/ultramodern/include/ultramodern/ultramodern.hpp b/ultramodern/include/ultramodern/ultramodern.hpp
+index 1a817cc..891ae64 100644
+--- a/ultramodern/include/ultramodern/ultramodern.hpp
++++ b/ultramodern/include/ultramodern/ultramodern.hpp
+@@ -1,6 +1,11 @@
+ #ifndef __ultramodern_HPP__
+ #define __ultramodern_HPP__
+ 
++// Pictures per second of the console: 50 for a European (PAL) game.
++#ifndef N64_VI_HZ
++#define N64_VI_HZ 60
++#endif
++
+ #include <thread>
+ #include <cassert>
+ #include <stdexcept>
+diff --git a/ultramodern/src/audio.cpp b/ultramodern/src/audio.cpp
+index 78d516f..5a1ea66 100644
+--- a/ultramodern/src/audio.cpp
++++ b/ultramodern/src/audio.cpp
+@@ -365,7 +365,7 @@ uint32_t ultramodern::get_remaining_audio_bytes() {
+     }
+ 
+     // Optional fallback for hosts that disable N64 AI timing.
+-    const uint32_t samples_per_vi = sample_rate / 60;
++    const uint32_t samples_per_vi = sample_rate / N64_VI_HZ;
+     const uint32_t cushion_bytes = static_cast<uint32_t>(
+         buffer_offset_frames * sizeof(int16_t) * samples_per_vi);
+     return (buffered_byte_count > cushion_bytes)
+diff --git a/ultramodern/src/events.cpp b/ultramodern/src/events.cpp
+index da1f326..8b866dc 100644
+--- a/ultramodern/src/events.cpp
++++ b/ultramodern/src/events.cpp
+@@ -222,13 +222,13 @@ void vi_thread_func() {
+         // Vita: the display's own refresh is the VI interrupt. A 60 Hz timer slid against
+         // the 59.94 Hz display, so the moment pictures were handed over wandered across the
+         // refresh and some were shown one refresh too long or too short.
+-        if (ultramodern::get_speed_multiplier() == 1 && sceDisplayWaitVblankStart() >= 0) {
++        if (N64_VI_HZ == 60 && ultramodern::get_speed_multiplier() == 1 && sceDisplayWaitVblankStart() >= 0) {
+             // Keep the timer's count right in case the display wait ever fails.
+-            total_vis = (ultramodern::time_since_start() * 60 / 1000ms) + 1;
++            total_vis = (ultramodern::time_since_start() * N64_VI_HZ / 1000ms) + 1;
+         } else {
+ #endif
+         // Determine the next VI time (more accurate than adding 16ms each VI interrupt)
+-        auto next = ultramodern::get_start() + (total_vis * 1000000us) / (60 * ultramodern::get_speed_multiplier());
++        auto next = ultramodern::get_start() + (total_vis * 1000000us) / (N64_VI_HZ * ultramodern::get_speed_multiplier());
+         //if (next > std::chrono::high_resolution_clock::now()) {
+         //    printf("Sleeping for %" PRIu64 " us to get from %" PRIu64 " us to %" PRIu64 " us \n",
+         //        (next - std::chrono::high_resolution_clock::now()) / 1us,
+@@ -245,7 +245,7 @@ void vi_thread_func() {
+         ultramodern::sleep_until(next);
+         auto time_now = ultramodern::time_since_start();
+         // Calculate how many VIs have passed
+-        uint64_t new_total_vis = (time_now * (60 * ultramodern::get_speed_multiplier()) / 1000ms) + 1;
++        uint64_t new_total_vis = (time_now * (N64_VI_HZ * ultramodern::get_speed_multiplier()) / 1000ms) + 1;
+         if (new_total_vis > total_vis + 1) {
+             //printf("Skipped % " PRId64 " frames in VI interupt thread!\n", new_total_vis - total_vis - 1);
+         }
+@@ -900,6 +900,19 @@ void ultramodern::submit_rsp_task(RDRAM_ARG PTR(OSTask) task_) {
+             if (task->t.type == M_AUDTASK) {
+                 if (psr_sp_submitted - psr_sp_completed > 1) ++psr_audio_deferred;
+                 else psr_report_now = true;
++                // Told that this task is done, the game writes its next ones over it. Keep the
++                // task and its command list, above the 8 MiB the game knows, until they are read.
++                // The RSP reads 24-bit addresses. Two tasks at most are in flight.
++                constexpr uint32_t COPIES = 0xF00000, COPY_SIZE = 0x10000;
++                static OSTask copies[4];
++                const uint32_t slot = psr_sp_submitted % 4, list = COPIES + slot * COPY_SIZE;
++                const uint32_t from = task->t.data_ptr & 0x7FFFFF;
++                if (task->t.data_size <= COPY_SIZE && from + task->t.data_size <= 0x800000) {
++                    memcpy(rdram + list, rdram + from, (task->t.data_size + 7) & ~7u);
++                    copies[slot] = *task;
++                    copies[slot].t.data_ptr = list;
++                    task = &copies[slot];
++                }
+             }
+ #endif
+         }

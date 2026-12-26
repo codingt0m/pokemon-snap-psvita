@@ -1,0 +1,14 @@
+# ROM et tout ce qui en est tire : jamais dans le depot
+*.z64
+*.n64
+*.v64
+/roms/
+/generated/
+/upstream/
+/build/
+*.vpk
+*.self
+*.velf
+*.suprx
+__pycache__/
+*.log

@@ -1,0 +1,90 @@
+# N64Recomp configuration for Pokemon Snap (USA). Run through tools/generate.sh,
+# which mounts the ROM at /rom.z64 and the output at /out.
+# Adapted from psnap-3ds (MIT), without its 3DS-only hooks.
+# snap.syms.toml is Snap64Recomp's symbol list (GPL-3.0) as completed by psnap-3ds:
+# names, addresses and sizes only.
+
+[input]
+entrypoint = 0x80000400
+output_func_path = "/out/funcs"
+symbols_file_path = "snap.syms.toml"
+rom_file_path = "/rom.z64"
+recomp_include = """#include "recomp.h"
+#include "snap_hooks.h\""""
+
+[patches]
+stubs = []
+# RSP microcode, plus two libultra internals the runtime replaces
+# (viMgrMain and __osContAddressCrc).
+ignored = [
+    "manualfunc_8003CF20",
+    "manualfunc_80034398",
+    "rspbootTextEnd",
+    "aspMainTextStart",
+    "aspMainTextEnd",
+    "gspF3DEX2_NoN_fifoTextStart",
+    "gspF3DEX2_NoN_fifoTextEnd",
+]
+
+# Every code overlay loads through dmaLoadOverlay(Overlay* a0).
+[[patches.hook]]
+func = "dmaLoadOverlay"
+before_vram = 0x80002B64
+text = "snap_on_overlay_load(rdram, ctx);"
+
+# The scenes of the game follow one another in one loop: 0 to 6 the courses, 8 the title, 11 the professor's...
+[[patches.hook]]
+func = "start_scene_manager"
+before_vram = 0x8009B57C
+text = "ctx->r3 = ctx->r16 = snap_on_scene(rdram, ctx->r3);"
+
+# auThreadMain reads AI_LEN (0xA4500004) directly, outside RDRAM. Each lw becomes a
+# harmless stack read, then a hook supplies the runtime's value.
+[[patches.instruction]]
+func = "auThreadMain"
+vram = 0x800219DC
+value = 0x8FB90004 # lw $t9, 0x4($sp)
+
+[[patches.hook]]
+func = "auThreadMain"
+before_vram = 0x800219E0
+text = "ctx->r25 = snap_ai_length();"
+
+[[patches.instruction]]
+func = "auThreadMain"
+vram = 0x80022278
+value = 0x8FAE0004 # lw $t6, 0x4($sp)
+
+[[patches.hook]]
+func = "auThreadMain"
+before_vram = 0x8002227C
+text = "ctx->r14 = snap_ai_length();"
+
+# Every photo the menus show is drawn into a buffer of its own, prepared by this function.
+[[patches.hook]]
+func = "renInitCameraEx"
+before_vram = 0x80017F84
+text = "snap_on_photo(rdram, ctx);"
+
+# Where the game cuts its sprites: the menus go on past the sides of the 4:3 picture.
+[[patches.hook]]
+func = "spX2Scissor"
+before_vram = 0x80026194
+text = "snap_on_sprite_limits(ctx);"
+
+# Their processor halves them right after: what it halves is kept, see fine_photos.hpp.
+[[patches.hook]]
+func = "func_80374714_847EC4"
+before_vram = 0x803747E4
+text = "snap_on_photo_halved(rdram, ctx);"
+
+# Boot checks read SP IMEM/DMEM directly: use the values a booted N64 has there.
+[[patches.instruction]]
+func = "check_sp_imem"
+vram = 0x80000484
+value = 0x240F17D7 # addiu $t7, $zero, 6103
+
+[[patches.instruction]]
+func = "check_sp_dmem"
+vram = 0x800004B4
+value = 0x240FFFFF # addiu $t7, $zero, -1

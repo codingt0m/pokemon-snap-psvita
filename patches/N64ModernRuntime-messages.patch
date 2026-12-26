@@ -1,0 +1,24 @@
+--- a/ultramodern/src/mesgqueue.cpp
++++ b/ultramodern/src/mesgqueue.cpp
+@@ -288,6 +288,10 @@
+     
+     // Handle any messages that have been received from an external thread.
+     dequeue_external_messages(PASS_RDRAM1);
++    // Snap Vita: let a thread of higher priority empty the queue first, as an interrupt would on the N64. After a long
++    // computation, those messages filled the scheduler's queue (8 places) and the game's own was lost: a display list
++    // never drawn (a photo scored 120 instead of 3320), or its end never told (the game stopped).
++    ultramodern::check_running_queue(PASS_RDRAM1);
+ 
+     // Try to send the message.
+     bool sent = do_send(PASS_RDRAM mq_, msg, jam, flags == OS_MESG_BLOCK);
+@@ -310,6 +314,10 @@
+     
+     // Handle any messages that have been received from an external thread.
+     dequeue_external_messages(PASS_RDRAM1);
++    // Snap Vita: let a thread of higher priority empty the queue first, as an interrupt would on the N64. After a long
++    // computation, those messages filled the scheduler's queue (8 places) and the game's own was lost: a display list
++    // never drawn (a photo scored 120 instead of 3320), or its end never told (the game stopped).
++    ultramodern::check_running_queue(PASS_RDRAM1);
+ 
+     // Try to send the message.
+     bool sent = do_send(PASS_RDRAM mq_, msg, jam, flags == OS_MESG_BLOCK);

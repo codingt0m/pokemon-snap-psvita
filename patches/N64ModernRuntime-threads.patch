@@ -1,0 +1,58 @@
+--- a/ultramodern/src/threadqueue.cpp
++++ b/ultramodern/src/threadqueue.cpp
+@@ -43,14 +43,13 @@
+ bool ultramodern::thread_queue_remove(RDRAM_ARG PTR(PTR(OSThread)) queue_, PTR(OSThread) t_) {
+     debug_printf("[Thread Queue] Removing thread %d from queue 0x%08X\n", TO_PTR(OSThread, t_)->id, (uintptr_t)queue_);
+ 
+-    PTR(PTR(OSThread)) cur = queue_;
+-    while (cur != NULLPTR) {
+-        PTR(OSThread)* cur_ptr = queue_to_ptr(PASS_RDRAM queue_);
+-        if (*cur_ptr == t_) {
+-            *cur_ptr = TO_PTR(OSThread, *cur_ptr)->next;
++    if (queue_ == NULLPTR) return false;
++    // Snap Vita: this looked at the head again and again when the thread was further in the queue.
++    for (PTR(OSThread)* cur = queue_to_ptr(PASS_RDRAM queue_); *cur != NULLPTR; cur = &TO_PTR(OSThread, *cur)->next) {
++        if (*cur == t_) {
++            *cur = TO_PTR(OSThread, t_)->next;
+             return true;
+         }
+-        cur = TO_PTR(OSThread, *cur_ptr)->next;
+     }
+ 
+     return false;
+--- a/ultramodern/src/threads.cpp
++++ b/ultramodern/src/threads.cpp
+@@ -303,6 +303,15 @@
+ 
+     // If this is a game thread, insert the new thread into the running queue and then check the running queue.
+     if (thread_self) {
++        // Snap Vita: a thread already started is left alone. One stopped while waiting for a message waits again,
++        // then the first of those waiting looks at the queue.
++        if (t->state != OSThreadState::STOPPED) return;
++        const PTR(PTR(OSThread)) queue = t->queue;
++        if (queue != NULLPTR && queue != ultramodern::running_queue) {
++            ultramodern::thread_queue_insert(PASS_RDRAM queue, t_);
++            t->state = OSThreadState::QUEUED;
++            t_ = ultramodern::thread_queue_pop(PASS_RDRAM queue);
++        }
+         ultramodern::schedule_running_thread(PASS_RDRAM t_);
+         ultramodern::check_running_queue(PASS_RDRAM1);
+     }
+@@ -341,11 +350,15 @@
+         t_ = thread_self;
+     }
+     // Check if the thread is stopping itself (arg is null or thread_self).
++    // Snap Vita: another thread leaves the queue it is in, and osStartThread puts it back there, as on the N64.
++    OSThread* t = TO_PTR(OSThread, t_);
+     if (t_ == thread_self) {
++        t->state = OSThreadState::STOPPED;
+         ultramodern::run_next_thread_and_wait(PASS_RDRAM1);
+     }
+-    else {
+-        assert(false);
++    else if (t->state != OSThreadState::STOPPED) {
++        ultramodern::thread_queue_remove(PASS_RDRAM t->queue, t_);
++        t->state = OSThreadState::STOPPED;
+     }
+ }
+ 

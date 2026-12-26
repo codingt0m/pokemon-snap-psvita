@@ -1,0 +1,188 @@
+--- a/librecomp/src/files.cpp
++++ b/librecomp/src/files.cpp
+@@ -37,37 +37,6 @@
+     return temp_file_out;
+ }
+ 
+-#if defined(__vita__)
+-// libstdc++'s std::filesystem::copy_file fails on the Vita (its newlib layer
+-// lacks the calls it uses), so saves always reported "Failed to write to the
+-// save file". Copy with plain streams there instead.
+-static bool psr_copy_file(const std::filesystem::path& from, const std::filesystem::path& to) {
+-    // Plain read/write loop: "out << in.rdbuf()" sets failbit on an empty file.
+-    FILE* in = std::fopen(from.string().c_str(), "rb");
+-    if (in == nullptr) {
+-        std::fprintf(stderr, "[vita-save] open for read failed: %s (errno %d)\n", from.string().c_str(), errno);
+-        return false;
+-    }
+-    FILE* out = std::fopen(to.string().c_str(), "wb");
+-    if (out == nullptr) {
+-        std::fprintf(stderr, "[vita-save] open for write failed: %s (errno %d)\n", to.string().c_str(), errno);
+-        std::fclose(in);
+-        return false;
+-    }
+-    bool ok = true;
+-    char buf[16384];
+-    size_t n;
+-    while ((n = std::fread(buf, 1, sizeof(buf), in)) > 0) {
+-        if (std::fwrite(buf, 1, n, out) != n) { ok = false; break; }
+-    }
+-    if (std::ferror(in)) ok = false;
+-    std::fclose(in);
+-    if (std::fclose(out) != 0) ok = false;
+-    if (!ok) std::fprintf(stderr, "[vita-save] copy failed: %s -> %s (errno %d)\n", from.string().c_str(), to.string().c_str(), errno);
+-    return ok;
+-}
+-#endif
+-
+ bool recomp::finalize_output_file_with_backup(const std::filesystem::path& filepath) {
+     std::filesystem::path backup_path{filepath};
+     backup_path += backup_suffix;
+@@ -75,25 +44,13 @@
+     std::filesystem::path temp_path{filepath};
+     temp_path += temp_suffix;
+ 
+-    std::error_code ec;
+-    if (std::filesystem::exists(filepath, ec)) {
+-#if defined(__vita__)
+-        if (!psr_copy_file(filepath, backup_path)) ec = std::make_error_code(std::errc::io_error);
+-#else
+-        std::filesystem::copy_file(filepath, backup_path, std::filesystem::copy_options::overwrite_existing, ec);
+-#endif
+-        if (ec) {
+-            return false;
+-        }
+-    }
+-#if defined(__vita__)
+-    if (!psr_copy_file(temp_path, filepath)) ec = std::make_error_code(std::errc::io_error);
+-#else
+-    std::filesystem::copy_file(temp_path, filepath, std::filesystem::copy_options::overwrite_existing, ec);
+-#endif
+-    if (ec) {
++    // Snap Vita: renamed, never copied over, so that one complete file is there at any moment. The console's own
++    // rename refuses a name already taken.
++    std::remove(backup_path.string().c_str());
++    std::rename(filepath.string().c_str(), backup_path.string().c_str());  // fails when there is no save yet
++    if (std::rename(temp_path.string().c_str(), filepath.string().c_str()) != 0) {
++        std::fprintf(stderr, "[save] rename failed: %s (errno %d)\n", temp_path.string().c_str(), errno);
+         return false;
+     }
+-    std::filesystem::remove(temp_path, ec);
+     return true;
+ }
+--- a/librecomp/src/pi.cpp
++++ b/librecomp/src/pi.cpp
+@@ -338,6 +338,7 @@
+     // Used to tell the consumer thread that the saving thread is ready for a file swap.
+     moodycamel::LightweightSemaphore swap_file_ready_sempahore;
+     std::mutex save_buffer_mutex;
++    std::atomic<uint32_t> changes, changes_saved;  // Snap Vita: see wait_for_saves
+ } save_context;
+ 
+ const std::u8string save_folder = u8"saves";
+@@ -362,6 +363,7 @@
+ void update_save_file() {
+     if (psr_borrowed_save != nullptr) return;
+     bool saving_failed = false;
++    const uint32_t changes = save_context.changes;
+     {
+         std::ofstream save_file = recomp::open_output_file_with_backup(ultramodern::get_save_file_path(), std::ios_base::binary);
+ 
+@@ -369,9 +371,9 @@
+             std::lock_guard lock{ save_context.save_buffer_mutex };
+             save_file.write(save_context.save_buffer.data(), save_context.save_buffer.size());
+         }
+-        else {
+-            saving_failed = true;
+-        }
++        // Snap Vita: a full memory card must not replace the good save by a short one.
++        save_file.close();
++        saving_failed = !save_file.good();
+     }
+     if (!saving_failed) {
+         saving_failed = !recomp::finalize_output_file_with_backup(ultramodern::get_save_file_path());
+@@ -379,6 +381,12 @@
+     if (saving_failed) {
+         ultramodern::error_handling::message_box("Failed to write to the save file. Check your file permissions and whether the save folder has been moved to Dropbox or similar, as this can cause issues.");
+     }
++    save_context.changes_saved = changes;
++}
++
++// Snap Vita: before leaving, up to five seconds for what the game saved to be in the file.
++void ultramodern::wait_for_saves() {
++    for (int i = 0; i < 500 && save_context.changes != save_context.changes_saved; i++) std::this_thread::sleep_for(std::chrono::milliseconds(10));
+ }
+ 
+ extern std::atomic_bool exited;
+@@ -387,8 +395,10 @@
+     while (!exited) {
+         bool save_buffer_updated = false;
+         // Repeatedly wait for a new action to be sent.
+-        constexpr int64_t wait_time_microseconds = 10000;
+-        constexpr int max_actions = 128;
++        // Snap Vita: the game checks its whole save at once, up to 8 sectors of 129 writes. All in one file, or a
++        // backup could hold half of them.
++        constexpr int64_t wait_time_microseconds = 200000;
++        constexpr int max_actions = 4096;
+         int num_actions = 0;
+ 
+         // Wait up to the given timeout for a write to come in. Allow multiple writes to coalesce together into a single save.
+@@ -418,6 +428,7 @@
+         memcpy(&save_context.save_buffer[offset], in, count);
+     }
+     
++    save_context.changes++;
+     save_context.write_sempahore.signal();
+ }
+ 
+@@ -431,6 +442,7 @@
+         }
+     }
+ 
++    save_context.changes++;
+     save_context.write_sempahore.signal();
+ }
+ 
+@@ -451,6 +463,7 @@
+         std::fill_n(save_context.save_buffer.begin() + start, size, value);
+     }
+ 
++    save_context.changes++;
+     save_context.write_sempahore.signal();
+ }
+ 
+@@ -482,15 +495,16 @@
+     // Ensure the save file directory exists.
+     std::filesystem::create_directories(save_file_path.parent_path());
+ 
+-    // Read the save file if it exists.
+-    std::ifstream save_file = recomp::open_input_file_with_backup(save_file_path, std::ios_base::binary);
+-    if (save_file.good()) {
+-        save_file.read(save_context.save_buffer.data(), save_context.save_buffer.size());
+-    }
+-    else {
+-        // Otherwise clear the save file to all zeroes.
+-        std::fill(save_context.save_buffer.begin(), save_context.save_buffer.end(), 0);
++    // Snap Vita: the first complete one. The temporary file is newer than the backup when the save itself is missing.
++    for (const char* suffix : {"", ".temp", ".bak"}) {
++        std::ifstream save_file{save_file_path.string() + suffix, std::ios_base::binary};
++        if (save_file.read(save_context.save_buffer.data(), save_context.save_buffer.size())) {
++            fprintf(stderr, "[save] read from %s%s\n", save_file_path.string().c_str(), suffix);
++            return;
++        }
+     }
++    // Otherwise clear the save file to all zeroes.
++    std::fill(save_context.save_buffer.begin(), save_context.save_buffer.end(), 0);
+ }
+ 
+ void ultramodern::init_saving(RDRAM_ARG1) {
+--- a/ultramodern/include/ultramodern/ultramodern.hpp
++++ b/ultramodern/include/ultramodern/ultramodern.hpp
+@@ -154,6 +154,7 @@
+ void join_event_threads();
+ void join_thread_cleaner_thread();
+ void join_saving_thread();
++void wait_for_saves();
+ 
+ void set_audio_callbacks(const audio_callbacks_t& callbacks);
+ 
