@@ -36,7 +36,7 @@ Le code publié ici en est tiré, sans les outils d'essai. **La version 0.9 a é
 - une PS Vita avec HENkaku ou Ensō, et [VitaShell](https://github.com/TheOfficialFloW/VitaShell) ;
 - `libshacccg.suprx` dans `ur0:data/`, comme pour la plupart des portages. [ShaRKBR33D](https://github.com/Rinnegatamante/ShaRKBR33D) l'installe depuis la console ;
 - votre ROM **française** de Pokémon Snap, au format `.z64` ;
-- pour les trophées, le greffon [NoTrpDrm](https://github.com/Rinnegatamante/NoTrpDrm) : copiez `NoTrpDrm.suprx` dans `ur0:tai/`, ajoutez la ligne `ur0:tai/NoTrpDrm.suprx` sous `*main` dans `ur0:tai/config.txt`, puis redémarrez la console.
+- pour les trophées, le plugin [NoTrpDrm](https://github.com/Rinnegatamante/NoTrpDrm) : copiez `NoTrpDrm.suprx` dans `ur0:tai/`, ajoutez la ligne `ur0:tai/NoTrpDrm.suprx` sous `*main` dans `ur0:tai/config.txt`, puis redémarrez la console.
 
 **En 4 étapes**
 1. Téléchargez [`PokemonSnap.vpk`](https://github.com/codingt0m/pokemon-snap-psvita/releases/download/v0.9/PokemonSnap.vpk) et copiez-le sur la console (avec VitaShell, par USB ou FTP).
