@@ -2,7 +2,9 @@
 
 Portage non officiel et gratuit de *Pokémon Snap* (Nintendo 64, version française) pour PS Vita. Le jeu ne tourne pas dans un émulateur : son code est traduit à l'avance, puis compilé pour la console.
 
-**Aucun fichier du jeu n'est fourni, et aucun VPK n'est à télécharger** : un VPK contiendrait le code du jeu. Vous construisez le vôtre sur votre PC, à partir de votre propre ROM. Le guide est plus bas.
+### [⬇ Télécharger PokemonSnap.vpk](https://github.com/codingt0m/pokemon-snap-psvita/releases/download/v0.1/PokemonSnap.vpk)
+
+Il vous faut seulement ce fichier et **votre propre ROM française** du jeu. La ROM n'est pas fournie. Rien à compiler. [Installer en 4 étapes](#installation).
 
 | | |
 |---|---|
@@ -25,52 +27,25 @@ Ces points ont été vérifiés **sur une vraie PS Vita**, avec la version de d�
 - L'envoi d'une photo dans l'application Photos de la console.
 - La sauvegarde.
 
-Le code publié ici en est tiré, sans les outils d'essai ni les trophées. **Cette version précise n'a pas encore été essayée sur une console** : elle a été construite, puis essayée dans l'émulateur Vita3K (introduction, menus, début du parcours Plage, photos, note du professeur, sauvegarde et reprise).
+Le code publié ici en est tiré, sans les outils d'essai ni les trophées. **Le VPK publié n'a pas encore été essayé sur une console**, d'où son statut de préversion : ce code a été essayé dans l'émulateur Vita3K (introduction, menus, début du parcours Plage, photos, note du professeur, sauvegarde et reprise).
 
-## Ce qu'il faut
-**Pour jouer**
-- Une PS Vita avec HENkaku ou Ensō, et [VitaShell](https://github.com/TheOfficialFloW/VitaShell).
-- `libshacccg.suprx` dans `ur0:data/`, comme pour la plupart des portages. [ShaRKBR33D](https://github.com/Rinnegatamante/ShaRKBR33D) l'installe depuis la console.
-- Votre propre ROM **française** de Pokémon Snap, au format `.z64`, 16 777 216 octets, SHA-1 `9ee1ed91ad6e00cc50e1a1513a256ccceb9a41df`.
+## Installation
 
-**Pour construire le VPK**
-- Un PC avec [Docker](https://www.docker.com/) et [Git](https://git-scm.com/). Sous Windows, utilisez Git Bash, installé avec Git. La construction n'a été essayée que sous Windows.
-- Une connexion à Internet et environ 3 Go libres.
+**Il vous faut**
+- une PS Vita avec HENkaku ou Ensō, et [VitaShell](https://github.com/TheOfficialFloW/VitaShell) ;
+- `libshacccg.suprx` dans `ur0:data/`, comme pour la plupart des portages. [ShaRKBR33D](https://github.com/Rinnegatamante/ShaRKBR33D) l'installe depuis la console ;
+- votre ROM **française** de Pokémon Snap, au format `.z64`.
 
-## Construire le VPK
-1. Démarrez Docker, puis ouvrez un terminal (Git Bash sous Windows) et récupérez ce dépôt :
-   ```
-   git clone https://github.com/codingt0m/pokemon-snap-psvita.git
-   cd pokemon-snap-psvita
-   ```
-2. Créez un dossier `roms` et mettez-y votre ROM, avec ce nom exact : `Pokemon Snap (France).z64`. Pour la vérifier :
-   ```
-   sha1sum "roms/Pokemon Snap (France).z64"
-   ```
-3. Lancez la construction (sous Windows, dans Git Bash) :
-   ```
-   ./construire.sh
-   ```
+**En 4 étapes**
+1. Téléchargez [`PokemonSnap.vpk`](https://github.com/codingt0m/pokemon-snap-psvita/releases/download/v0.1/PokemonSnap.vpk) et copiez-le sur la console (avec VitaShell, par USB ou FTP).
+2. Dans VitaShell, ouvrez le fichier pour l'installer.
+3. Renommez votre ROM `pokemonsnap.z64` et copiez-la dans `ux0:data/PokemonSnapVita/` (créez le dossier s'il n'existe pas).
+4. Lancez le jeu. Le premier démarrage est plus long : la console prépare les effets graphiques.
 
-Le script vérifie d'abord Git, Docker et votre ROM, puis fait tout le reste. Le résultat est `build/vita/PokemonSnap.vpk`. La première fois, comptez plusieurs minutes et le téléchargement de l'image Docker du VitaSDK. Si la construction s'interrompt, relancez la même commande : ce qui est déjà téléchargé est gardé.
-
-Pour lancer les trois étapes séparément :
-```
-tools/fetch_upstream.sh   # récupère les projets dont dépend le portage
-tools/generate.sh fr      # traduit le code du jeu, refuse une mauvaise ROM
-./build.sh                # compile le VPK
-```
-
-**Gardez ce VPK pour vous** : il contient le code du jeu, tiré de votre ROM.
-
-L'icône et le fond sont de simples images unies. Pour mettre les vôtres, placez-les dans `build/art/` avec les mêmes noms et les mêmes tailles que dans `vita/sce_sys/`, en PNG à palette de 256 couleurs, puis relancez `./build.sh`.
-
-## Installer
-1. Copiez `PokemonSnap.vpk` sur la console et installez-le avec VitaShell.
-2. Copiez votre ROM dans `ux0:data/PokemonSnapVita/`, sous le nom `pokemonsnap.z64` (créez le dossier s'il n'existe pas).
-3. Lancez le jeu. Le premier démarrage est plus long : la console prépare les effets graphiques. L'écran peut rester noir pendant ce temps.
-
-Si la ROM manque ou n'est pas la bonne, un message le dit.
+**Si ça ne démarre pas**
+- « ROM absente » : vérifiez le nom et le dossier de l'étape 3.
+- Autre message sur la ROM : ce n'est pas la version attendue. Il faut 16 777 216 octets, SHA-1 `9ee1ed91ad6e00cc50e1a1513a256ccceb9a41df`.
+- Écran noir ou plantage au lancement : vérifiez que `libshacccg.suprx` est bien installé.
 
 La sauvegarde est dans `ux0:data/PokemonSnapVita/saves/`. Gardez-en une copie avant de supprimer ce dossier.
 
@@ -102,10 +77,23 @@ La pomme, la Pester Ball, la Poké Flûte et l'accélérateur s'obtiennent en jo
 - Sur une carte mémoire pleine, la sauvegarde est prévue pour garder la précédente, mais ce cas n'a pas été essayé.
 - **Dans Vita3K, choisissez le rendu Vulkan.** Avec OpenGL, l'introduction reste noire ; le même VPK s'affiche correctement avec Vulkan. Au premier lancement, une vignette de photo peut aussi rester noire un moment. Les notes des photos peuvent y différer de 10 à 20 points par élément noté, car cet émulateur arrondit autrement certains nombres.
 
+## Construire le VPK soi-même
+
+Inutile pour jouer. Il faut Git, [Docker](https://www.docker.com/), environ 3 Go libres et la ROM. Sous Windows, utilisez Git Bash. La construction n'a été essayée que sous Windows.
+
+```
+git clone https://github.com/codingt0m/pokemon-snap-psvita.git
+cd pokemon-snap-psvita
+mkdir roms   # mettez-y votre ROM, nommée : Pokemon Snap (France).z64
+./construire.sh
+```
+
+Le résultat est `build/vita/PokemonSnap.vpk`. L'icône et les fonds sont alors des images unies ; pour mettre les vôtres, placez-les dans `build/art/` avec les mêmes noms et tailles que dans `vita/sce_sys/`, en PNG à palette de 256 couleurs.
+
 ## Signaler une erreur
 Ouvrez une [issue](../../issues) avec ce que vous faisiez et, si possible, une photo de l'écran. Joignez `ux0:data/PokemonSnapVita/journal.txt`. Si vous avez relancé le jeu depuis, prenez `journal-1.txt`, celui de la partie d'avant.
 
-Ne joignez jamais votre ROM ni votre VPK.
+Ne joignez jamais votre ROM.
 
 ## Crédits
 - ***Pokémon Snap*** : HAL Laboratory et Nintendo.
@@ -114,6 +102,7 @@ Ne joignez jamais votre ROM ni votre VPK.
 - **[GSBall](https://github.com/AkikoKumagara/GSBall)** d'AkikoKumagara : le moteur d'affichage et les adaptations à la Vita. Son moteur vient de [TNTRecomp](https://github.com/SeveerJ/tnt64-recomp) de SeveerJ.
 - **[Snap64Recomp](https://github.com/JackandBeans/Snap64Recomp)** de JackandBeans et **[psnap-3ds](https://github.com/xXDankeyKongXx/psnap-3ds)** de xXDankeyKongXx : les symboles du jeu et plusieurs méthodes.
 - **[La décompilation de Pokémon Snap](https://github.com/ethteck/pokemonsnap)** : la compréhension du jeu.
+- **Icône, LiveArea et écran de chargement** : visuels tirés des jaquettes officielles, mis en ligne par des membres de [SteamGridDB](https://www.steamgriddb.com/game/37585).
 - **[vitaGL et vitaShaRK](https://github.com/Rinnegatamante)** de Rinnegatamante, **[SceShaccCgExt](https://github.com/bythos14/SceShaccCgExt)** de bythos14, et **[VitaSDK](https://vitasdk.org)**.
 
 ## Pour les curieux
@@ -126,4 +115,4 @@ Ne joignez jamais votre ROM ni votre VPK.
 Le code de ce dépôt est sous licence GNU GPL 3.0 (voir [LICENSE](LICENSE)). Elle ne couvre ni le jeu, ni ses images, ni les captures. Le détail de ce qui vient d'autres projets est dans [LICENCES.md](LICENCES.md).
 
 ## Avertissement
-Projet de fan, sans lien avec Nintendo, Creatures, GAME FREAK, HAL Laboratory ni The Pokémon Company, et sans leur accord. Ce portage est gratuit et ne doit pas être vendu. Merci de ne distribuer ni ROM, ni VPK construit à partir de ce dépôt.
+Projet de fan, sans lien avec Nintendo, Creatures, GAME FREAK, HAL Laboratory ni The Pokémon Company, et sans leur accord. Le VPK publié contient le code du jeu et des visuels issus du jeu, qui restent à leurs ayants droit. Ce portage est gratuit et ne doit pas être vendu. Merci de ne pas distribuer de ROM.

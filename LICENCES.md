@@ -2,7 +2,7 @@
 
 Le code de ce dépôt est distribué sous licence **GNU GPL 3.0** (texte complet dans [LICENSE](LICENSE)). Elle est imposée par trois projets dont il reprend du code ou qu'il inclut dans le programme final : GSBall, Snap64Recomp et N64ModernRuntime. Les composants ci-dessous gardent leur propre licence.
 
-Le jeu n'est couvert par aucune de ces licences : il appartient à ses ayants droit. Rien de ce qui en est tiré n'est dans ce dépôt.
+Le jeu n'est couvert par aucune de ces licences : il appartient à ses ayants droit. Le code traduit n'est pas dans ce dépôt. Le VPK publié dans les Releases le contient, avec des visuels issus des jaquettes officielles (via [SteamGridDB](https://www.steamgriddb.com/game/37585)) ; seules les captures du jeu sont dans le dépôt.
 
 ## Code repris dans ce dépôt
 
