@@ -17,7 +17,7 @@ Le jeu n'est couvert par aucune de ces licences : il appartient à ses ayants dr
 | `recomp/asp_native.inl` | Principe et décodage ADPCM d'après GSBall | GPL-3.0 |
 | `recomp/photos.hpp` | Méthode de psnap-3ds, adaptée | MIT |
 | `recomp/fine_photos.hpp` | Idée de Snap64Recomp, code écrit ici | GPL-3.0 |
-| `recomp/achievements.hpp` | Conditions réécrites d'après le guide RetroAchievements de _ikki5_ ; la liste, ses textes et ses icônes (dans le VPK seulement) sont à la communauté [RetroAchievements](https://retroachievements.org/game/10155) | Pas de licence indiquée |
+| `recomp/achievements.hpp` | Conditions réécrites d'après le guide RetroAchievements d'ikki5 ; la liste et ses textes (ikki5, kdecks, entretien KiwiTaco) et ses icônes (MisterJay), présents dans le VPK seulement, viennent de [RetroAchievements](https://retroachievements.org/game/10155) | Pas de licence indiquée |
 | `vita/build_libs.sh` | Recette de GSBall | GPL-3.0 |
 | `patches/GSBall-snap.patch` | Modifie le moteur d'affichage de GSBall ; matrices et niveau de détail d'après psnap-3ds | GPL-3.0, MIT |
 | `patches/N64ModernRuntime-*.patch` | Modifient [N64ModernRuntime](https://github.com/N64Recomp/N64ModernRuntime) | GPL-3.0 |

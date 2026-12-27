@@ -103,7 +103,7 @@ Ne joignez jamais votre ROM.
 - **[GSBall](https://github.com/AkikoKumagara/GSBall)** d'AkikoKumagara : le moteur d'affichage et les adaptations à la Vita. Son moteur vient de [TNTRecomp](https://github.com/SeveerJ/tnt64-recomp) de SeveerJ.
 - **[Snap64Recomp](https://github.com/JackandBeans/Snap64Recomp)** de JackandBeans et **[psnap-3ds](https://github.com/xXDankeyKongXx/psnap-3ds)** de xXDankeyKongXx : les symboles du jeu et plusieurs méthodes.
 - **[La décompilation de Pokémon Snap](https://github.com/ethteck/pokemonsnap)** : la compréhension du jeu.
-- **Trophées** : les 51 succès de [RetroAchievements](https://retroachievements.org/game/10155) pour ce jeu, avec leurs noms et leurs icônes. Liste créée par kdecks et entretenue par KiwiTaco ; [guide](https://github.com/RetroAchievements/guides/wiki/Pokemon-Snap-(Nintendo-64)) de _ikki5_, d'après lequel les conditions ont été réécrites.
+- **Trophées** : les 51 succès de [RetroAchievements](https://retroachievements.org/game/10155) pour ce jeu, avec leurs noms et leurs icônes. Succès créés par **ikki5** et **kdecks**, icônes de **MisterJay**, entretien par **KiwiTaco**. Les conditions ont été réécrites d'après le [guide](https://github.com/RetroAchievements/guides/wiki/Pokemon-Snap-(Nintendo-64)) d'ikki5.
 - **Icône, LiveArea et écran de chargement** : visuels tirés des jaquettes officielles, mis en ligne par des membres de [SteamGridDB](https://www.steamgriddb.com/game/37585).
 - **[vitaGL et vitaShaRK](https://github.com/Rinnegatamante)** de Rinnegatamante, **[SceShaccCgExt](https://github.com/bythos14/SceShaccCgExt)** de bythos14, et **[VitaSDK](https://vitasdk.org)**.
 
