@@ -63,6 +63,11 @@ endforeach()
 if(EXISTS ${CMAKE_SOURCE_DIR}/../build/art/loading.bin)
   set(LOADING FILE ${CMAKE_SOURCE_DIR}/../build/art/loading.bin loading.bin)
 endif()
+# tools/make_trophies.py, outside Git.
+if(EXISTS ${CMAKE_SOURCE_DIR}/../build/trophies/TROPHY.TRP)
+  set(TROPHIES FILE ${CMAKE_SOURCE_DIR}/../build/trophies/TROPHY.TRP sce_sys/trophy/SNAP00002_00/TROPHY.TRP)
+  set(VITA_MKSFOEX_FLAGS "${VITA_MKSFOEX_FLAGS} -d ATTRIBUTE2=12")  # as packages with trophies have
+endif()
 snap_vpk(PokemonSnap.vpk SNAP00002 snap.self "Pokémon Snap"
   FILE ${CMAKE_SOURCE_DIR}/shaders.txt shaders.txt ${LOADING}
-  FILE ${CMAKE_SOURCE_DIR}/messages.bin messages.bin)
+  FILE ${CMAKE_SOURCE_DIR}/messages.bin messages.bin ${TROPHIES})

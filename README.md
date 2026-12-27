@@ -26,15 +26,17 @@ Ces points ont été vérifiés **sur une vraie PS Vita**, avec la version de d�
 - Les touches de la Vita affichées dans les consignes du jeu.
 - L'envoi d'une photo dans l'application Photos de la console.
 - La sauvegarde.
+- Les trophées : la console installe la liste en français et un trophée a été obtenu. Les autres n'ont pas encore été obtenus sur console.
 
-Le code publié ici en est tiré, sans les outils d'essai ni les trophées. **Le VPK publié n'a pas encore été essayé sur une console**, d'où son statut de préversion : ce code a été essayé dans l'émulateur Vita3K (introduction, menus, début du parcours Plage, photos, note du professeur, sauvegarde et reprise).
+Le code publié ici en est tiré, sans les outils d'essai. **Le VPK publié n'a pas encore été essayé sur une console**, d'où son statut de préversion : ce code a été essayé dans l'émulateur Vita3K (introduction, menus, début du parcours Plage, photos, note du professeur, sauvegarde et reprise).
 
 ## Installation
 
 **Il vous faut**
 - une PS Vita avec HENkaku ou Ensō, et [VitaShell](https://github.com/TheOfficialFloW/VitaShell) ;
 - `libshacccg.suprx` dans `ur0:data/`, comme pour la plupart des portages. [ShaRKBR33D](https://github.com/Rinnegatamante/ShaRKBR33D) l'installe depuis la console ;
-- votre ROM **française** de Pokémon Snap, au format `.z64`.
+- votre ROM **française** de Pokémon Snap, au format `.z64` ;
+- pour les trophées, le greffon [NoTrpDrm](https://github.com/Rinnegatamante/NoTrpDrm) : copiez `NoTrpDrm.suprx` dans `ur0:tai/`, ajoutez la ligne `ur0:tai/NoTrpDrm.suprx` sous `*main` dans `ur0:tai/config.txt`, puis redémarrez la console.
 
 **En 4 étapes**
 1. Téléchargez [`PokemonSnap.vpk`](https://github.com/codingt0m/pokemon-snap-psvita/releases/download/v0.1/PokemonSnap.vpk) et copiez-le sur la console (avec VitaShell, par USB ou FTP).
@@ -70,7 +72,6 @@ La pomme, la Pester Ball, la Poké Flûte et l'accélérateur s'obtiennent en jo
 
 ## Limites connues
 - Seule la version française du jeu est prise en charge.
-- Il n'y a pas de trophées.
 - Le mode Challenge n'a pas été essayé.
 - Le générique reste en 4:3. Dans les menus, le décor est prolongé en miroir sur les côtés, avec parfois une fine ligne à la jointure.
 - La taille et le cadrage des Pokémon, dont dépend la note, ont été comparés sur PC à un émulateur très fidèle de la Nintendo 64. De petits écarts existent : quelques dizaines de points, rarement plus de cent.
@@ -88,7 +89,7 @@ mkdir roms   # mettez-y votre ROM, nommée : Pokemon Snap (France).z64
 ./construire.sh
 ```
 
-Le résultat est `build/vita/PokemonSnap.vpk`. L'icône et les fonds sont alors des images unies ; pour mettre les vôtres, placez-les dans `build/art/` avec les mêmes noms et tailles que dans `vita/sce_sys/`, en PNG à palette de 256 couleurs.
+Le résultat est `build/vita/PokemonSnap.vpk`, sans trophées : pour les ajouter, lancez `python tools/make_trophies.py` (il faut Python et Pillow), puis `./build.sh`. Les textes sont alors en anglais. L'icône et les fonds sont alors des images unies ; pour mettre les vôtres, placez-les dans `build/art/` avec les mêmes noms et tailles que dans `vita/sce_sys/`, en PNG à palette de 256 couleurs.
 
 ## Signaler une erreur
 Ouvrez une [issue](../../issues) avec ce que vous faisiez et, si possible, une photo de l'écran. Joignez `ux0:data/PokemonSnapVita/journal.txt`. Si vous avez relancé le jeu depuis, prenez `journal-1.txt`, celui de la partie d'avant.
@@ -102,6 +103,7 @@ Ne joignez jamais votre ROM.
 - **[GSBall](https://github.com/AkikoKumagara/GSBall)** d'AkikoKumagara : le moteur d'affichage et les adaptations à la Vita. Son moteur vient de [TNTRecomp](https://github.com/SeveerJ/tnt64-recomp) de SeveerJ.
 - **[Snap64Recomp](https://github.com/JackandBeans/Snap64Recomp)** de JackandBeans et **[psnap-3ds](https://github.com/xXDankeyKongXx/psnap-3ds)** de xXDankeyKongXx : les symboles du jeu et plusieurs méthodes.
 - **[La décompilation de Pokémon Snap](https://github.com/ethteck/pokemonsnap)** : la compréhension du jeu.
+- **Trophées** : les 51 succès de [RetroAchievements](https://retroachievements.org/game/10155) pour ce jeu, avec leurs noms et leurs icônes. Liste créée par kdecks et entretenue par KiwiTaco ; [guide](https://github.com/RetroAchievements/guides/wiki/Pokemon-Snap-(Nintendo-64)) de _ikki5_, d'après lequel les conditions ont été réécrites.
 - **Icône, LiveArea et écran de chargement** : visuels tirés des jaquettes officielles, mis en ligne par des membres de [SteamGridDB](https://www.steamgriddb.com/game/37585).
 - **[vitaGL et vitaShaRK](https://github.com/Rinnegatamante)** de Rinnegatamante, **[SceShaccCgExt](https://github.com/bythos14/SceShaccCgExt)** de bythos14, et **[VitaSDK](https://vitasdk.org)**.
 
