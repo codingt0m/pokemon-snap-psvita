@@ -23,7 +23,7 @@ function(snap_vpk vpk title_id self name)
     list(APPEND files FILE ${from} sce_sys/${f})
   endforeach()
   list(APPEND files ${ARGN})
-  vita_create_vpk(${vpk} ${title_id} ${self} VERSION "00.01" NAME ${name} ${files})
+  vita_create_vpk(${vpk} ${title_id} ${self} VERSION "00.90" NAME ${name} ${files})
 endfunction()
 
 # The game itself, once tools/generate.sh has produced its code.
