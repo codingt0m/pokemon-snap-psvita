@@ -2,7 +2,9 @@
 
 Portage non officiel et gratuit de *Pokémon Snap* (Nintendo 64, version française) pour PS Vita. Le jeu ne tourne pas dans un émulateur : son code est traduit à l'avance, puis compilé pour la console.
 
-### [⬇ Télécharger PokemonSnap.vpk](https://github.com/codingt0m/pokemon-snap-psvita/releases/download/v0.9/PokemonSnap.vpk)
+*English: unofficial native PS Vita port of Pokémon Snap (N64). It only works with the **French** ROM, which you must provide, and the game is in French. Install the VPK below, copy your ROM to `ux0:data/PokemonSnapVita/pokemonsnap.z64`, and have `libshacccg.suprx` installed. Issues in English are welcome.*
+
+### [⬇ Télécharger PokemonSnap.vpk](https://github.com/codingt0m/pokemon-snap-psvita/releases/latest/download/PokemonSnap.vpk)
 
 Il vous faut seulement ce fichier et **votre propre ROM française** du jeu. La ROM n'est pas fournie. Rien à compiler. [Installer en 4 étapes](#installation).
 
@@ -28,7 +30,7 @@ Ces points ont été vérifiés **sur une vraie PS Vita**, avec la version de d�
 - La sauvegarde.
 - Les trophées : la console installe la liste en français et un trophée a été obtenu. Les autres n'ont pas encore été obtenus sur console.
 
-Le code publié ici en est tiré, sans les outils d'essai. **La version 0.9 a été installée et lancée sur une vraie PS Vita** : la sauvegarde est relue et les trophées sont chargés. Elle n'a pas encore été jouée en entier.
+Le code publié ici en est tiré, sans les outils d'essai. **La version 0.9 a été installée et lancée sur une vraie PS Vita** : la sauvegarde est relue et les trophées sont chargés. Elle n'a pas encore été jouée en entier. La 0.9.1 corrige la touche SELECT et n'a pas encore été essayée sur la console.
 
 ## Installation
 
@@ -39,7 +41,7 @@ Le code publié ici en est tiré, sans les outils d'essai. **La version 0.9 a é
 - pour les trophées, le plugin [NoTrpDrm](https://github.com/Rinnegatamante/NoTrpDrm) : copiez `NoTrpDrm.suprx` dans `ur0:tai/`, ajoutez la ligne `ur0:tai/NoTrpDrm.suprx` sous `*main` dans `ur0:tai/config.txt`, puis redémarrez la console.
 
 **En 4 étapes**
-1. Téléchargez [`PokemonSnap.vpk`](https://github.com/codingt0m/pokemon-snap-psvita/releases/download/v0.9/PokemonSnap.vpk) et copiez-le sur la console (avec VitaShell, par USB ou FTP).
+1. Téléchargez [`PokemonSnap.vpk`](https://github.com/codingt0m/pokemon-snap-psvita/releases/latest/download/PokemonSnap.vpk) et copiez-le sur la console (avec VitaShell, par USB ou FTP).
 2. Dans VitaShell, ouvrez le fichier pour l'installer.
 3. Renommez votre ROM `pokemonsnap.z64` et copiez-la dans `ux0:data/PokemonSnapVita/` (créez le dossier s'il n'existe pas).
 4. Lancez le jeu. Le premier démarrage est plus long : la console prépare les effets graphiques.
@@ -111,7 +113,8 @@ Ne joignez jamais votre ROM.
 - `recomp/` : la configuration de la traduction, les symboles et ce qui est propre au jeu (photos, son, tactile, touches affichées) ;
 - `vita/` : ce qui est propre à la console ;
 - `patches/` : nos modifications de N64ModernRuntime et de GSBall ;
-- `tools/` : les scripts de préparation.
+- `tools/` : les scripts de préparation ;
+- `tests/` : des tests qui se passent de la ROM et de la console. `tests/run.sh` les lance (il faut `g++`), et GitHub le fait à chaque envoi.
 
 ## Licence
 Le code de ce dépôt est sous licence GNU GPL 3.0 (voir [LICENSE](LICENSE)). Elle ne couvre ni le jeu, ni ses images, ni les captures. Le détail de ce qui vient d'autres projets est dans [LICENCES.md](LICENCES.md).

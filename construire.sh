@@ -22,4 +22,4 @@ echo "Étape 3/3 : compilation (plusieurs minutes la première fois)"
 
 echo
 echo "Terminé : $(pwd -W 2>/dev/null || pwd)/build/vita/PokemonSnap.vpk"
-echo "Gardez ce VPK pour vous : il contient le code du jeu, tiré de votre ROM."
+echo "Il contient le code du jeu, tiré de votre ROM."

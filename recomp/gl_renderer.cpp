@@ -14,7 +14,7 @@ extern "C" uint32_t psr_gfx_tasks_pending();
 
 namespace snap {
 
-std::atomic<unsigned> images, triangles, focus_dots, unknown_commands, draw_us, show_us;
+std::atomic<unsigned> images, triangles, unknown_commands, draw_us, show_us;
 
 static std::atomic<int> message{-1};
 static std::atomic<std::chrono::steady_clock::rep> message_end;
@@ -78,7 +78,6 @@ struct GlRenderer final : ultramodern::renderer::RendererContext {
 
     void send_dl(const OSTask* task) override {
         const uint32_t list = static_cast<uint32_t>(task->t.data_ptr) & kAddress;
-        if (display.on_list) display.on_list(rdram, task);
         Timer timer{draw_us};
         // The credits keep what waits its turn just beyond the N64's picture.
         n64->set_wide(!snap::credits(), !in_course, openings);
@@ -110,7 +109,6 @@ struct GlRenderer final : ultramodern::renderer::RendererContext {
                 return *reinterpret_cast<uint16_t*>(rdram + ((dot + (y * 320 + x) * 2) ^ 2));
             };
             if (origin < first_line || dot + 5 * 640 > recomp::mem_size || pixel(2, 2) != 0xF801 || pixel(0, 2) != 0xF801) continue;
-            focus_dots++;
             for (int i = 0; i < 25; i++) pixel(i % 5, i / 5) = 0;  // the game may not paint it next time
             const float scale = display.height / 240.0f, left = (display.width - 320 * scale) / 2;
             glEnable(GL_SCISSOR_TEST);

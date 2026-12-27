@@ -114,7 +114,7 @@ static void swap() {
     sceKernelExitProcess(0);
 }
 snap::Display snap::display = {960, 544, init_gl, swap,
-                               "app0:shaders.txt", DATA_DIR "/shaders/list.txt", "app0:messages.bin", nullptr};
+                               "app0:shaders.txt", DATA_DIR "/shaders/list.txt", "app0:messages.bin"};
 
 // The BGM port takes the game's own rate, so nothing is resampled. The hardware still reads a block
 // after sceAudioOutOutput returns: two blocks in turn.
@@ -138,7 +138,6 @@ static void play_sound() {
 
 // Buttons: see the table in README.md.
 static void next_gyro();
-
 
 static bool get_input(int port, uint16_t* buttons, float* x, float* y) {
     if (port != 0) return false;
@@ -293,9 +292,13 @@ static void update(void*) {
     if (now >= next_motion) read_motion(now), next_motion = now + 4000;
     SceCtrlData pad{};
     sceCtrlPeekBufferPositive(0, &pad, 1);
-    static unsigned held;
-    if (pad.buttons & ~held & SCE_CTRL_SELECT && !(pad.buttons & SCE_CTRL_START)) select_pressed();
-    held = pad.buttons;
+    // SELECT counts when released, and not if START came too: that closes the game.
+    static bool select_alone, select_held;
+    const bool select = pad.buttons & SCE_CTRL_SELECT;
+    if (select && !select_held) select_alone = true;
+    if (pad.buttons & SCE_CTRL_START) select_alone = false;
+    if (!select && select_held && select_alone) select_pressed();
+    select_held = select;
     const unsigned quit = SCE_CTRL_START | SCE_CTRL_SELECT;
     static uint64_t closing_at;
     if ((pad.buttons & quit) == quit && !closing) {

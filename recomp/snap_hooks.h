@@ -7,7 +7,7 @@ extern "C" {
 #endif
 // Registers the functions of the overlay described by the Overlay* in a0.
 void snap_on_overlay_load(uint8_t* rdram, recomp_context* ctx);
-// The scene v1 is about to run. Returns the one to run.
+// The scene v1 is about to run, returned as is.
 uint32_t snap_on_scene(uint8_t* rdram, uint32_t scene);
 // Audio bytes still queued, as the AI_LEN register would report.
 uint32_t snap_ai_length(void);
@@ -27,7 +27,7 @@ void snap_on_photo_judged(uint8_t* rdram, recomp_context* ctx);
 void snap_on_challenge(uint8_t* rdram, recomp_context* ctx);
 // The menus show the mark on what is selected.
 extern int snap_menu_mark;
-// libultra functions the runtime does not implement (vita/snap.cpp).
+// libultra functions the runtime does not implement (snap_game.cpp).
 void __osSetWatchLo_recomp(uint8_t* rdram, recomp_context* ctx);
 void __osContRamRead_recomp(uint8_t* rdram, recomp_context* ctx);
 void __osContRamWrite_recomp(uint8_t* rdram, recomp_context* ctx);

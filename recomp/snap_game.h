@@ -11,7 +11,6 @@
 namespace snap {
 extern std::atomic<unsigned> overlay_loads, audio_tasks;
 extern std::atomic<int> scene;  // which part of the game runs (enum SceneIds in the decompilation), -1 before the first
-extern uint32_t (*change_scene)(uint8_t* rdram, uint32_t scene);  // for the tests: returns the scene to run instead
 extern std::atomic<unsigned> openings;  // how often the opening and title were loaded
 extern std::atomic<bool> in_course;  // a ride, or its demo
 extern std::atomic<float> look_x, look_y;  // free look during a ride, -1 to 1, right and up (French version)
@@ -29,8 +28,6 @@ extern Sound sound;  // filled by the game, emptied by the host
 
 // Achievements obtained, one bit each: see achievements.hpp. Kept in data_dir/achievements.txt, apart from the game's saves.
 extern std::atomic<uint64_t> achievements_got;
-extern std::atomic<uint32_t> photos_judged;
-extern std::atomic<uint32_t> menu_photo;  // image of the photo a menu is drawing, for the tests
 
 // The touch screen, in the menus only: see touch.hpp. tap takes the screen's pixels; touch_input adds what
 // follows to the controller, and gives up when the player uses it. Both from the function that reads the controller.

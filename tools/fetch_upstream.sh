@@ -35,10 +35,16 @@ for p in "${pids[@]}"; do wait "$p" || status=1; done
 [ $status = 0 ] || exit $status
 
 # Adaptations Vita de GSBall (GPL-3.0), écrites pour ce même commit du runtime, puis les nôtres.
-adapt() { # dossier correctifs, dans l'ordre. Le dernier en place prouve que tous le sont.
-  local dir="upstream/$1" last="${!#}"; shift
-  if g -C "$dir" apply --reverse --check "$last" 2>/dev/null; then echo "ok  $dir  déjà adapté"; return; fi
-  local patch; for patch in "$@"; do g -C "$dir" apply --whitespace=nowarn "$patch"; done
+adapt() { # dossier correctifs, dans l'ordre. Leur empreinte, notée dans .git, dit s'ils sont en place : sinon on repart du commit d'origine.
+  local dir="upstream/$1" patch key stamp; shift
+  key="$(cat "$@" | sha1sum | cut -d' ' -f1)"
+  stamp="$(g -C "$dir" rev-parse --absolute-git-dir)/snap-patches"
+  if [ "$(cat "$stamp" 2>/dev/null)" = "$key" ]; then echo "ok  $dir  déjà adapté"; return; fi
+  rm -f "$stamp"
+  g -C "$dir" reset -q --hard
+  g -C "$dir" clean -fdq
+  for patch in "$@"; do g -C "$dir" apply --whitespace=nowarn "$patch"; done
+  echo "$key" >"$stamp"
   echo "ok  $dir  adapté pour la Vita"
 }
 root="$(pwd)"

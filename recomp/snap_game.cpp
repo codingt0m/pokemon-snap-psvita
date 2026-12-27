@@ -34,7 +34,6 @@ RspUcodeFunc aspMain;
 std::atomic<unsigned> snap::overlay_loads, snap::audio_tasks, snap::openings;
 std::atomic<bool> snap::in_course;
 std::atomic<int> snap::scene{-1};
-uint32_t (*snap::change_scene)(uint8_t*, uint32_t);
 static std::atomic<bool> at_title;  // the title's code is loaded
 static int32_t title_end;
 std::atomic<float> snap::look_x, snap::look_y, snap::turn_x, snap::turn_y;
@@ -52,12 +51,11 @@ uint32_t snap::peek(uint32_t address) {
 // viewer calls it. Where the numbers are: photo_export.cpp of Snap64Recomp (GPL-3.0).
 static struct { std::mutex lock; uint32_t buffer = 0; int stride = 0, x0 = 0, y0 = 0, x1 = 0, y1 = 0; } photo;
 
-std::atomic<uint32_t> snap::menu_photo;
 extern "C" void snap_on_photo(uint8_t* rdram, recomp_context* ctx) {
     const int width = MEM_W(0x10, ctx->r29), height = MEM_W(0x14, ctx->r29);
     auto edge = [&](int at, int side) { return MEM_H(at + 8, ctx->r5) / 4 + side * (MEM_H(at, ctx->r5) / 4); };
     std::lock_guard lock(photo.lock);
-    snap::menu_photo = photo.buffer = (uint32_t)ctx->r7 & 0x7FFFFE;
+    photo.buffer = (uint32_t)ctx->r7 & 0x7FFFFE;
     photo.stride = width;
     photo.x0 = std::max(edge(8, -1), 0), photo.x1 = std::min(edge(8, 1), width);
     photo.y0 = std::max(edge(10, -1), 0), photo.y1 = std::min(edge(10, 1), height);
@@ -94,7 +92,6 @@ snap::Picture snap::shown_photo() {
 }
 
 std::atomic<uint64_t> snap::achievements_got;
-std::atomic<uint32_t> snap::photos_judged;
 static std::filesystem::path achievements_file;
 
 static void award(uint64_t bits) {
@@ -129,7 +126,6 @@ extern "C" void snap_on_photo_judged(uint8_t* rdram, recomp_context* ctx) {
     const snap::achievements::Photo p{MEM_W(0, picture) >> 25, MEM_H(0x0A, photo), MEM_H(0x0C, photo), MEM_H(0x10, photo), MEM_H(0x18, photo), MEM_W(4, photo)};
     fprintf(stderr, "[judged] course %d pokemon %d special %d pose %d same %d total %d\n", p.course, p.pokemon, p.special, p.pose, p.same_pokemon, (int)p.total);
     award(snap::achievements::from_photo(p));
-    snap::photos_judged++;
     // Records from before the achievements existed.
     for (int i = 0; i < 7; i++) award(snap::achievements::from_challenge(i, saved_word(0x34 + i * 4), snap::peek(CHALLENGE_GOALS + i * 4)));
 }
@@ -169,8 +165,7 @@ extern "C" void snap_on_overlay_load(uint8_t* rdram, recomp_context* ctx) {
     if (rom == TITLE_ROM) snap_menu_mark = 0, snap::openings++;  // no menu left
 }
 
-extern "C" uint32_t snap_on_scene(uint8_t* rdram, uint32_t scene) {
-    if (snap::change_scene != nullptr) scene = snap::change_scene(rdram, scene);
+extern "C" uint32_t snap_on_scene(uint8_t*, uint32_t scene) {
     fprintf(stderr, "[scene] %u\n", (unsigned)scene);
     snap::scene = (int)scene;
     return scene;

@@ -2,7 +2,7 @@
 // aspMain by tools/generate.sh. Same principle as aspmain_native.inl of GSBall (GPL-3.0), for the
 // microcode Snap uses (libultra's aspMain). Each command leaves the same DMEM and RDRAM as the
 // microcode; what is not covered returns false and runs recompiled.
-// A build with SNAP_ASP_CHECK, which runs both and compares.
+// Defining SNAP_ASP_CHECK runs both and compares them; snap_asp_report() then gives the result.
 // DMEM holds host-endian 32-bit words: vrev32 puts its halfwords in order.
 #include <arm_neon.h>
 

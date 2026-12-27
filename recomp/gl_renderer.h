@@ -16,7 +16,6 @@ struct Display {
     const char* known_programs;  // shader programs to build before the game starts
     const char* new_programs;    // where those met while playing are added
     const char* messages;        // written by tools/messages.py: see Message
-    void (*on_list)(const uint8_t* rdram, const OSTask* task);  // before each display list, or null
 };
 extern Display display;  // defined by the host
 
@@ -27,7 +26,6 @@ void show_message(Message message);
 
 extern std::atomic<unsigned> images;    // display lists drawn
 extern std::atomic<unsigned> triangles; // in the last one
-extern std::atomic<unsigned> focus_dots; // pictures shown with a Pokemon in focus
 extern std::atomic<unsigned> unknown_commands;
 extern std::atomic<unsigned> draw_us, show_us;  // time spent drawing and showing, added up
 

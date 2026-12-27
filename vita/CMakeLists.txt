@@ -23,7 +23,7 @@ function(snap_vpk vpk title_id self name)
     list(APPEND files FILE ${from} sce_sys/${f})
   endforeach()
   list(APPEND files ${ARGN})
-  vita_create_vpk(${vpk} ${title_id} ${self} VERSION "00.90" NAME ${name} ${files})
+  vita_create_vpk(${vpk} ${title_id} ${self} VERSION "00.91" NAME ${name} ${files})
 endfunction()
 
 # The game itself, once tools/generate.sh has produced its code.
@@ -37,16 +37,14 @@ add_compile_options(-mcpu=cortex-a9)
 add_subdirectory(../recomp game)
 
 set(SAMPLES $ENV{VITASDK}/share/gcc-arm-vita-eabi/samples/common)
-foreach(program snap)
-add_executable(${program} snap.cpp trophies.cpp ${SAMPLES}/debugScreen.c ../upstream/GSBall/vita/src/printf_compat.c)
-target_include_directories(${program} PRIVATE ${SAMPLES})
+add_executable(snap snap.cpp trophies.cpp ${SAMPLES}/debugScreen.c ../upstream/GSBall/vita/src/printf_compat.c)
+target_include_directories(snap PRIVATE ${SAMPLES})
 # All of libpthread, or its weak references stay at address 0. newlib's printf lacks %zu.
-target_link_options(${program} PRIVATE LINKER:--whole-archive,-lpthread,--no-whole-archive
+target_link_options(snap PRIVATE LINKER:--whole-archive,-lpthread,--no-whole-archive
   LINKER:--wrap=printf,--wrap=fprintf,--wrap=sprintf,--wrap=snprintf
   LINKER:--wrap=_gettimeofday_r,--wrap=clock_gettime
   LINKER:--wrap=vprintf,--wrap=vfprintf,--wrap=vsprintf,--wrap=vsnprintf)
-target_link_libraries(${program} snap_gl ${GL} SceAudio_stub SceLibKernel_stub SceKernelThreadMgr_stub SceSysmem_stub SceMotion_stub ScePhotoExport_stub SceNpTrophy_stub SceSysmodule_stub png16 z m)
-endforeach()
+target_link_libraries(snap snap_gl ${GL} SceAudio_stub SceLibKernel_stub SceKernelThreadMgr_stub SceSysmem_stub SceMotion_stub ScePhotoExport_stub SceNpTrophy_stub SceSysmodule_stub png16 z m)
 # As GSBall: vita-elf-create puts its tables between the code and the data, which the usual linker script only
 # separates up to the next 64 KiB. The same script, with 32 KiB kept free.
 execute_process(COMMAND ${CMAKE_CXX_COMPILER} -Wl,-q -Wl,--verbose OUTPUT_VARIABLE LINKER_SCRIPT ERROR_QUIET)
@@ -56,14 +54,12 @@ if(ROOMY_SCRIPT STREQUAL LINKER_SCRIPT)
   message(FATAL_ERROR "The linker script does not look as expected")
 endif()
 file(CONFIGURE OUTPUT ${CMAKE_BINARY_DIR}/room.ld CONTENT "${ROOMY_SCRIPT}" @ONLY)
-foreach(program snap)
-  target_link_options(${program} PRIVATE LINKER:-T,${CMAKE_BINARY_DIR}/room.ld)
-  vita_create_self(${program}.self ${program})
-endforeach()
+target_link_options(snap PRIVATE LINKER:-T,${CMAKE_BINARY_DIR}/room.ld)
+vita_create_self(snap.self snap)
 if(EXISTS ${CMAKE_SOURCE_DIR}/../build/art/loading.bin)
   set(LOADING FILE ${CMAKE_SOURCE_DIR}/../build/art/loading.bin loading.bin)
 endif()
-# tools/make_trophies.py, outside Git.
+# Written by tools/make_trophies.py, outside Git.
 if(EXISTS ${CMAKE_SOURCE_DIR}/../build/trophies/TROPHY.TRP)
   set(TROPHIES FILE ${CMAKE_SOURCE_DIR}/../build/trophies/TROPHY.TRP sce_sys/trophy/SNAP00002_00/TROPHY.TRP)
   set(VITA_MKSFOEX_FLAGS "${VITA_MKSFOEX_FLAGS} -d ATTRIBUTE2=12")  # as packages with trophies have
